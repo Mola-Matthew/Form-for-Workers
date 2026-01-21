@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MOLA TECH Member Registration</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script>
+        (function(){
+            emailjs.init("ZMfJmsCSEEJGJ7EuG"); // your EmailJS public key
+        })();
+    </script>
+</head>
+<body>
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeLoginModal()">&times;</span>
+            <h2><i class="fas fa-lock"></i> Admin Login</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+            <p id="loginError" class="error-message"></p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h2>MOLA TECH</h2>
+                <p class="motto">Building Future Minds</p>
+            </div>
+            <div class="nav-links">
+                <a href="#" class="active" onclick="showForm()"><i class="fas fa-user-plus"></i> Register</a>
+                <a href="#" onclick="showDashboard()"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="#" onclick="showExport()"><i class="fas fa-file-export"></i> Export Data</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Registration Form Section -->
+        <div id="registrationSection" class="section active">
+            <div class="form-container">
+                <h1><i class="fas fa-user-plus"></i> Member Registration</h1>
+                
+                <form id="molaForm">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="fullName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" id="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="phone" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Profile Picture</label>
+                        <div class="file-upload">
+                            <input type="file" id="profilePic" accept="image/*" onchange="previewImage(event)">
+                            <label for="profilePic" class="file-upload-label">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Choose a profile picture</span>
+                            </label>
+                            <div class="image-preview" id="imagePreview">
+                                <img id="previewImage" src="" alt="Preview">
+                                <span id="previewText">No image selected</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Current Occupation / Level *</label>
+                        <input type="text" id="occupation" placeholder="Student, Developer, Designer..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Area of Interest *</label>
+                        <select id="interest" required>
+                            <option value="">Select</option>
+                            <option>Programming</option>
+                            <option>Web Development</option>
+                            <option>App Development</option>
+                            <option>Graphics Design</option>
+                            <option>AI & Robotics</option>
+                            <option>Cybersecurity</option>
+                            <option>Game Development</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>What do you want to become in the nearest future? *</label>
+                        <textarea id="futureGoal" rows="3" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Why did you join MOLA TECH? *</label>
+                        <textarea id="joinReason" rows="3" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Registration Date</label>
+                        <input type="text" id="regDate" readonly>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i> Submit Registration
+                    </button>
+                </form>
+
+                <div id="successMsg" class="success-message"></div>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard Section -->
+        <div id="dashboardSection" class="section">
+            <div class="dashboard-container">
+                <h1><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h1>
+                
+                <!-- Stats Cards -->
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <h3>Total Members</h3>
+                        <p id="totalMembers">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Today's Registrations</h3>
+                        <p id="todayRegistrations">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Active Interests</h3>
+                        <p id="uniqueInterests">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Growth Rate</h3>
+                        <p id="growthRate">0%</p>
+                    </div>
+                </div>
+                
+                <!-- Charts Section -->
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-pie"></i> Interest Distribution</h3>
+                        <canvas id="interestChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-line"></i> Registration Trends</h3>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                    <div class="chart-card full-width">
+                        <h3><i class="fas fa-chart-bar"></i> Monthly Registrations</h3>
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Search and Table -->
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search members...">
+                    <button onclick="searchMembers()"><i class="fas fa-search"></i></button>
+                    <select id="sortBy" onchange="sortMembers()">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="name">Name A-Z</option>
+                        <option value="interest">Interest</option>
+                    </select>
+                </div>
+                
+                <div class="members-table-container">
+                    <table id="membersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Interest</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="membersTableBody">
+                            <!-- Data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Section -->
+        <div id="exportSection" class="section">
+            <div class="export-container">
+                <h1><i class="fas fa-file-export"></i> Export Data</h1>
+                
+                <!-- Filters Section -->
+                <div class="filter-section">
+                    <h3><i class="fas fa-filter"></i> Filter Data</h3>
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label>Date Range</label>
+                            <div class="date-range">
+                                <input type="date" id="filterDateFrom">
+                                <span>to</span>
+                                <input type="date" id="filterDateTo">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Interest Area</label>
+                            <select id="filterInterest" multiple>
+                                <option value="">All</option>
+                                <option>Programming</option>
+                                <option>Web Development</option>
+                                <option>App Development</option>
+                                <option>Graphics Design</option>
+                                <option>AI & Robotics</option>
+                                <option>Cybersecurity</option>
+                                <option>Game Development</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Occupation</label>
+                            <input type="text" id="filterOccupation" placeholder="e.g., Student, Developer">
+                        </div>
+                    </div>
+                    <button class="filter-btn" onclick="applyFilters()">
+                        <i class="fas fa-search"></i> Apply Filters
+                    </button>
+                    <button class="filter-btn clear" onclick="clearFilters()">
+                        <i class="fas fa-times"></i> Clear Filters
+                    </button>
+                </div>
+                
+                <!-- Export Options -->
+                <div class="export-options">
+                    <div class="export-card" onclick="exportToExcel()">
+                        <i class="fas fa-file-excel"></i>
+                        <h3>Export to Excel</h3>
+                        <p>Download filtered data as Excel</p>
+                        <span class="record-count" id="excelCount">0 records</span>
+                    </div>
+                    
+                    <div class="export-card" onclick="exportToCSV()">
+                        <i class="fas fa-file-csv"></i>
+                        <h3>Export to CSV</h3>
+                        <p>Download filtered data as CSV</p>
+                        <span class="record-count" id="csvCount">0 records</span>
+                    </div>
+                    
+                    <div class="export-card" onclick="exportToPDF()">
+                        <i class="fas fa-file-pdf"></i>
+                        <h3>Export to PDF</h3>
+                        <p>Download as printable PDF</p>
+                        <span class="record-count" id="pdfCount">0 records</span>
+                    </div>
+                    
+                    <div class="export-card" onclick="printRegistrations()">
+                        <i class="fas fa-print"></i>
+                        <h3>Print Report</h3>
+                        <p>Print filtered report</p>
+                        <span class="record-count" id="printCount">0 records</span>
+                    </div>
+                </div>
+                
+                <!-- Data Preview -->
+                <div class="data-preview">
+                    <h3>Filtered Data Preview</h3>
+                    <div class="preview-table" id="dataPreview">
+                        <!-- Preview will be shown here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for member details -->
+    <div id="memberModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Member Details</h2>
+            <div id="memberDetails"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
